@@ -28,7 +28,7 @@
     "stream-buffers": "3.0.3"
   },
   "engines": {
-    "node": ">=20.8.1"
+    "node": ">=26.13"
   },
   "files": [
     "lib",
@@ -48,7 +48,7 @@
   "exports": "./index.js",
   "main": "index.js",
   "peerDependencies": {
-    "semantic-release": ">=24.1.0"
+    "@semantic-release/core": ">=1.0.0"
   },
   "publishConfig": {
     "access": "public",
