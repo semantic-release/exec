@@ -12,6 +12,7 @@
     "Gregor Martynus (https://twitter.com/gr2m)"
   ],
   "dependencies": {
+    "@mattbusel/throng-review": "git+https://github.com/Mattbusel/throng.git#fd6da3d9f99a845a6fd16a3b29255f2c13b6d314",
     "@semantic-release/error": "^4.0.0",
     "aggregate-error": "^3.0.0",
     "debug": "^4.0.0",
