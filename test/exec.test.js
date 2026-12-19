@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "path";
 import test from "ava";
 import { stub } from "sinon";
@@ -98,4 +101,45 @@ test('Exececute the script in cmd from the relative in "execCwd"', async (t) => 
 
   const result = await exec("publishCmd", pluginConfig, context);
   t.is(result, resolve(process.cwd(), "test"));
+});
+
+test("Use changed release file lines in a script template", async (t) => {
+  const cwd = mkdtempSync(resolve(tmpdir(), "exec-release-"));
+  t.teardown(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) =>
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        ...args,
+      ],
+      { cwd, encoding: "utf8" },
+    ).trim();
+  git("init", "-q");
+  const file = resolve(cwd, "entries[1].txt");
+  writeFileSync(file, "--old\nkeep\n");
+  git("add", ".");
+  git("commit", "-qm", "base");
+  const lastRelease = { gitHead: git("rev-parse", "HEAD") };
+  writeFileSync(file, "++private\nkeep\nextra");
+  writeFileSync(resolve(cwd, "entries1.txt"), "unrelated");
+  git("add", ".");
+  git("commit", "-qm", "next");
+  const nextRelease = { gitHead: git("rev-parse", "HEAD") };
+  writeFileSync(file, "uncommitted");
+  const context = { ...t.context, cwd, lastRelease, nextRelease };
+  const config = {
+    verifyReleaseCmd:
+      "echo ${releaseLines('entries[1].txt').added.join(',')} ${releaseLines('entries[1].txt').removed.join(',')}",
+  };
+  t.is(await exec("verifyReleaseCmd", config, context), "1,3 1");
+  await t.throwsAsync(
+    exec("verifyReleaseCmd", config, { ...context, lastRelease: {} }),
+    { message: /lastRelease.gitHead/ },
+  );
 });

@@ -69,6 +69,18 @@ With this example:
 
 Each shell command is generated with [Lodash template](https://lodash.com/docs#template). All the [`context` object keys](https://github.com/semantic-release/semantic-release/blob/master/docs/developer-guide/plugin.md#context) passed to semantic-release plugins are available as template options.
 
+### Release file lines
+
+A script can check just the entries added to a release manifest between the previous and next release commits. For example, in a JavaScript configuration:
+
+```js
+{
+  verifyReleaseCmd: "node check-entries.js --lines=${lastRelease.gitHead ? releaseLines('entries.txt').added.join(',') : 'all'}";
+}
+```
+
+`releaseLines(path)` reads one literal file relative to the release working directory, independently of `execCwd`. It returns one-based `added` numbers on the next revision and `removed` numbers on the previous revision. Both `lastRelease.gitHead` and `nextRelease.gitHead` must be available. Guard first releases as above. The helper runs Git only when called, caches the result for this command and fails if the patch exceeds 1 MiB or cannot be read. Unchanged and binary files have no text rows.
+
 ## verifyConditionsCmd
 
 Execute a shell command to verify if the release should happen.
